@@ -4,10 +4,13 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import org.hibernate.annotations.CreationTimestamp;
-import com.fasterxml.jackson.annotation.JsonProperty; // <-- importa aqui
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 public class Cliente {
@@ -26,13 +29,16 @@ public class Cliente {
     private Integer idade;
 
     @CreationTimestamp
-    @Column(updatable = false) // <-- não deixa atualizar no banco
-    @JsonProperty(access = JsonProperty.Access.READ_ONLY) // <-- só leitura no JSON
+    @Column(updatable = false)
+    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     private LocalDateTime dataCriacao;
+
+    @OneToMany(mappedBy = "cliente", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonManagedReference
+    private List<Produto> produtos = new ArrayList<>();
 
     // Getters e setters
     public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
 
     public String getNome() { return nome; }
     public void setNome(String nome) { this.nome = nome; }
@@ -44,5 +50,7 @@ public class Cliente {
     public void setIdade(Integer idade) { this.idade = idade; }
 
     public LocalDateTime getDataCriacao() { return dataCriacao; }
-}
 
+    public List<Produto> getProdutos() { return produtos; }
+    public void setProdutos(List<Produto> produtos) { this.produtos = produtos; }
+}
